@@ -9,8 +9,8 @@ from .config import (
     BUILT_FONTS_PATH,
     ENGLISH_FONT_NF_PATH,
     ENGLISH_FONT_PATH,
-    KOREAN_FONT_PATH,
     KOREAN_FONT_WIDTH,
+    get_korean_font_path,
 )
 
 # Value to adjust the side bearings of the glyphs.
@@ -175,7 +175,7 @@ def build_fonts() -> None:
     """Process D2Coding font and merge it with JetBrains Mono files."""
     os.makedirs(BUILT_FONTS_PATH, exist_ok=True)
 
-    d2_font = fontforge.open(KOREAN_FONT_PATH)
+    d2_font = fontforge.open(get_korean_font_path())
     try:
         process_hangul_glyphs(d2_font)
 

@@ -12,10 +12,10 @@ from .config import (
     ENGLISH_FONT_NF_ZIP_NAME,
     ENGLISH_FONT_URL,
     ENGLISH_FONT_ZIP_NAME,
-    KOREAN_FONT_PATH,
-    KOREAN_FONT_URL,
     KOREAN_FONT_ZIP_NAME,
     USE_SYSTEM_WGET,
+    get_korean_font_path,
+    resolve_korean_font_release,
 )
 from .hangulify import build_fonts
 
@@ -62,12 +62,12 @@ def extract_zip(zip_path: str, extract_to: str) -> None:
 def _prune_downloads() -> None:
     """Keep only files needed for the merge.
 
-    Keeps: standard D2Coding Regular TTF (KOREAN_FONT_PATH), OFL.txt,
+    Keeps: standard D2Coding Regular TTF (resolved via get_korean_font_path), OFL.txt,
     and standard Regular TTFs (JetBrainsMono-Regular.ttf, JetBrainsMonoNerdFont-Regular.ttf).
     Removes Bold/Ligature/TTC files and non-standard variants (NL, Mono, Propo)
     to save disk space and prevent unwanted output overwrites.
     """
-    keep_d2 = os.path.abspath(KOREAN_FONT_PATH)
+    keep_d2 = os.path.abspath(get_korean_font_path())
     for root, _, files in os.walk(DOWNLOAD_PATH):
         for file in files:
             file_path = os.path.join(root, file)
@@ -100,9 +100,12 @@ def setup() -> None:
 
     os.makedirs(DOWNLOAD_PATH, exist_ok=True)
 
+    d2_tag, d2_url = resolve_korean_font_release()
+    print(f"[INFO] Resolved D2Coding release: {d2_tag} ({d2_url})")
+
     archives_info = [
         (ENGLISH_FONT_URL, os.path.join(DOWNLOAD_PATH, ENGLISH_FONT_ZIP_NAME)),
-        (KOREAN_FONT_URL, os.path.join(DOWNLOAD_PATH, KOREAN_FONT_ZIP_NAME)),
+        (d2_url, os.path.join(DOWNLOAD_PATH, KOREAN_FONT_ZIP_NAME)),
         (ENGLISH_FONT_NF_URL, os.path.join(DOWNLOAD_PATH, ENGLISH_FONT_NF_ZIP_NAME)),
     ]
 
